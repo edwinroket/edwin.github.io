@@ -789,6 +789,11 @@ function initWorkGrid(){
 function initCaseDialog(){
   var dialog=document.getElementById('caseDialog');
   if(!dialog||!dialog.showModal) return;
+
+  // El cursor personalizado se mueve dentro del <dialog> mientras está abierto,
+  // porque showModal() lo pinta en la "top layer" (por encima de cualquier z-index).
+  var cursorRoot=document.querySelector('[data-cursor-root]');
+
   var fields={
     tag:document.getElementById('caseTag'),
     title:document.getElementById('caseTitle'),
@@ -813,11 +818,22 @@ function initCaseDialog(){
       fields.link.href=item.url;
       fields.link.textContent=(item.linkLabel||'Abrir referencia')+' ↗';
       dialog.showModal();
+      if(cursorRoot){
+        dialog.appendChild(cursorRoot);              // sube el cursor a la top layer
+        cursorRoot.classList.remove('is-interactive');
+      }
     });
   });
   dialog.querySelector('[data-case-close]').addEventListener('click',function(){ dialog.close(); });
   dialog.addEventListener('click',function(e){
     if(e.target===dialog) dialog.close();
+  });
+  // Se dispara al cerrar con la ✕, clic en el fondo o tecla Esc
+  dialog.addEventListener('close',function(){
+    if(cursorRoot){
+      document.body.prepend(cursorRoot);             // devuelve el cursor a su lugar original
+      cursorRoot.classList.remove('is-interactive');
+    }
   });
 }
 
